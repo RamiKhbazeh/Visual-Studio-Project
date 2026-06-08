@@ -1,0 +1,229 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "RAMI // DIGITAL_DECK_v2.6";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"]</title>
+    
+    <style>
+        /* Cyberpunk Base Theme */
+        body {
+            background-color: #050508;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(255, 0, 128, 0.08) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(0, 255, 242, 0.08) 0px, transparent 50%);
+            color: #e0e0ff;
+            font-family: 'Courier New', Courier, monospace;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        /* The Deck Container */
+        .cyber-deck {
+            background: rgba(10, 10, 16, 0.85);
+            border: 2px solid #00fff2;
+            border-radius: 4px;
+            padding: 30px;
+            max-width: 850px;
+            width: 100%;
+            box-shadow: 0 0 30px rgba(0, 255, 242, 0.15), inset 0 0 15px rgba(0, 255, 242, 0.05);
+            position: relative;
+            box-sizing: border-box;
+        }
+
+        /* Corner Tech Accents */
+        .cyber-deck::before {
+            content: "SYSTEM: ACTIVE";
+            position: absolute;
+            top: -12px;
+            left: 20px;
+            background: #050508;
+            padding: 0 10px;
+            font-size: 0.75rem;
+            color: #ff007f;
+            letter-spacing: 2px;
+            border-left: 3px solid #ff007f;
+        }
+
+        /* JavaScript Target: Letter Container */
+        .matrix-header {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0 5px 0;
+            height: 70px;
+            perspective: 500px;
+        }
+
+        /* Style for individual letters animated by JS */
+        .animated-letter {
+            display: inline-block;
+            font-size: 3.5rem;
+            font-weight: 900;
+            font-family: 'Impact', 'Arial Black', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            transform-style: preserve-3d;
+        }
+
+        .terminal-sub {
+            text-align: center;
+            color: #ff007f;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            margin-bottom: 30px;
+            text-shadow: 0 0 5px rgba(255, 0, 127, 0.5);
+        }
+
+        /* Responsive Video Rig */
+        .video-frame-hardware {
+            position: relative;
+            padding: 8px;
+            background: #0d0d14;
+            border: 1px dashed rgba(0, 255, 242, 0.4);
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .video-wrapper {
+            overflow: hidden;
+            padding-bottom: 56.25%;
+            position: relative;
+            height: 0;
+            border: 1px solid #1a1a26;
+        }
+
+        .video-wrapper iframe {
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 100%;
+            position: absolute;
+            filter: grayscale(10%) contrast(110%);
+        }
+
+        /* UI Stats Display */
+        .deck-status-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 25px;
+            font-size: 0.8rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 20px;
+        }
+
+        .status-node {
+            background: rgba(255, 255, 255, 0.02);
+            padding: 10px;
+            border-left: 2px solid #ff007f;
+        }
+
+        .status-node span {
+            color: #00fff2;
+            display: block;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="cyber-deck">
+        <div class="matrix-header" id="heading-container">RAMI</div>
+        
+        <div class="terminal-sub">> CORE_AUDIO_LINK_ESTABLISHED</div>
+
+        <div class="video-frame-hardware" id="hardware-perimeter">
+            <div class="video-wrapper">
+                <iframe 
+                    src="https://www.youtube.com/embed/4xDzrJKXOOY" 
+                    title="Cyberpunk Terminal Music" 
+                    frameborder="0" 
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                    allowfullscreen>
+                </iframe>
+            </div>
+        </div>
+
+        <div class="deck-status-grid">
+            <div class="status-node">
+                <span>OPERATOR:</span> RAMI_M_STUDENT
+            </div>
+            <div class="status-node">
+                <span>ENVIRONMENT:</span> ASP.NET CORE v8.0
+            </div>
+            <div class="status-node">
+                <span>ENGINE ENGINE:</span> JS_LOOP_ANIMATION
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const container = document.getElementById("heading-container");
+            const hardwareDeck = document.getElementById("hardware-perimeter");
+            const text = container.innerText.trim();
+            container.innerHTML = ""; // Clear plain text
+
+            // Break Rami's name into distinct, manipulable node objects
+            const letterObjects = [];
+            for (let i = 0; i < text.length; i++) {
+                const span = document.createElement("span");
+                span.innerText = text[i];
+                span.className = "animated-letter";
+                container.appendChild(span);
+                letterObjects.push(span);
+            }
+
+            let cycle = 0;
+
+            function hardwareMatrixLoop() {
+                cycle += 0.04;
+
+                // Loop 1: Animate every single letter uniquely based on its index
+                letterObjects.forEach((letter, index) => {
+                    // Offset waves per letter so they chase each other
+                    const waveOffset = cycle + (index * 0.8);
+                    
+                    const dynamicY = Math.sin(waveOffset) * 15; // Vertical Wave
+                    const dynamicZ = Math.cos(waveOffset) * 20; // Depth Rotation
+                    const dynamicRotation = Math.sin(waveOffset) * 10; // Left-Right tilt
+
+                    // Cyberpunk color shifting calculation (Alternates between Neon Pink and Cyber Cyan)
+                    const colorMix = Math.abs(Math.sin(waveOffset * 0.5));
+                    const red = Math.floor(0 + (255 - 0) * colorMix);
+                    const green = Math.floor(255 + (0 - 255) * colorMix);
+                    const blue = Math.floor(242 + (127 - 242) * colorMix);
+
+                    // Apply mathematical coordinate matrices to the specific letter
+                    letter.style.transform = `translateY(${dynamicY}px) rotateZ(${dynamicRotation}deg) translateZ(${dynamicZ}px)`;
+                    letter.style.color = `rgb(${red}, ${green}, ${blue})`;
+                    letter.style.textShadow = `0 0 8px rgba(${red}, ${green}, ${blue}, 0.8), 0 0 20px rgba(${red}, ${green}, ${blue}, 0.4)`;
+                });
+
+                // Loop 2: Sync the player outer hardware border to pulse inversely to the wave
+                const framePulse = Math.abs(Math.sin(cycle * 0.5)) * 12;
+                hardwareDeck.style.boxShadow = `0 0 ${framePulse}px rgba(0, 255, 242, 0.2)`;
+                hardwareDeck.style.borderColor = `rgba(0, 255, 242, ${0.2 + (framePulse / 20)})`;
+
+                // Recursion loop
+                requestAnimationFrame(hardwareMatrixLoop);
+            }
+
+            // Execute the system loop
+            hardwareMatrixLoop();
+        });
+    </script>
+</body>
+</html>
